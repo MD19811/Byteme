@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BYTE ME</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background-color: #313244;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 { color: #89b4fa; margin-top: 0; }
+
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        #timer { color: #f38ba8; }
+        #progress { color: #f9e2af; }
+
+        .target-box {
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #45475a;
+            border-radius: 8px;
+        }
+
+        #target-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #a6e3a1;
+            display: block;
+            margin-top: 5px;
+        }
+
+        .binary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 25px 0;
+        }
+
+        .bit-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .bit-value {
+            font-size: 0.85rem;
+            color: #cba6f7;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .bit-btn {
+            width: 45px;
+            height: 45px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background-color: #11111b;
+            color: #f38ba8;
+            border: 2px solid #f38ba8;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .bit-btn.active {
+            background-color: #a6e3a1;
+            color: #11111b;
+            border-color: #a6e3a1;
+        }
+
+        .score-board {
+            font-size: 1.2rem;
+            margin-top: 20px;
+            color: #bac2de;
+        }
+
+        .settings-row {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #9399b2;
+        }
+
+        .hidden {
+            visibility: hidden;
+            opacity: 0;
+        }
+
+        #message { height: 25px; font-weight: bold; margin-top: 15px; }
+        .success { color: #a6e3a1; }
+        .error { color: #f38ba8; }
+
+        #fullscreen-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: black;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            cursor: pointer;
+        }
+
+        #fullscreen-overlay img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .btn-restart {
+            background-color: #89b4fa;
+            color: #11111b;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <img src="byteme.jpg">
+        <div class="stats-row">
+            <div>Tijd: <span id="timer">60</span>s</div>
+            <div>Opgelost: <span id="progress">0</span>/10</div>
+        </div>
+
+        <div class="target-box">
+            Maak het getal:
+            <span id="target-number">0</span>
+        </div>
+
+        <div class="binary-row">
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>7</sup></h1>128</span><button class="bit-btn" data-index="7">0</button></div>
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>6</sup></h1>64</span><button class="bit-btn" data-index="6">0</button></div>
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>5</sup></h1>32</span><button class="bit-btn" data-index="5">0</button></div>
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>4</sup></h1>16</span><button class="bit-btn" data-index="4">0</button></div>
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>3</sup></h1>8</span><button class="bit-btn" data-index="3">0</button></div>
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>2</sup></h1>4</span><button class="bit-btn" data-index="2">0</button></div>
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>1</sup></h1>2</span><button class="bit-btn" data-index="1">0</button></div>
+            <div class="bit-container"><span class="bit-value"><h1>2<sup>0</sup></h1>1</span><button class="bit-btn" data-index="0">0</button></div>
+        </div>
+
+        <div class="score-board">
+            <span id="current-value-display">Huidige waarde: <span id="current-value">0</span> | </span>
+            Totaal Score: <span id="score">0</span>
+        </div>
+
+        <div class="settings-row">
+            <label>
+                <input type="checkbox" id="toggle-value" checked> Toon huidige waarde
+            </label>
+        </div>
+
+        <div id="message"></div>
+        <button id="restart-btn" class="btn-restart" style="display: none;" onclick="resetGame()">Speel Opnieuw</button>
+    </div>
+
+    <div id="fullscreen-overlay" onclick="closeOverlay()">
+        <img id="reward-image" src="" alt="Beloningsfoto">
+    </div>
+
+    <script>
+        let targetNumber = 0;
+        let score = 0;
+        let solvedThisRound = 0;
+        let timeLeft = 90;
+        let timerInterval = null;
+        let gameActive = true;
+        let currentBits = [0, 0, 0, 0, 0, 0, 0, 0];
+        const bitValues = [1, 2, 4, 8, 16, 32, 64, 128];
+
+        const targetNumEl = document.getElementById('target-number');
+        const currentValEl = document.getElementById('current-value');
+        const scoreEl = document.getElementById('score');
+        const messageEl = document.getElementById('message');
+        const bitButtons = document.querySelectorAll('.bit-btn');
+        const timerEl = document.getElementById('timer');
+        const progressEl = document.getElementById('progress');
+        const restartBtn = document.getElementById('restart-btn');
+        const overlay = document.getElementById('fullscreen-overlay');
+        const rewardImg = document.getElementById('reward-image');
+        const toggleValueCheckbox = document.getElementById('toggle-value');
+        const valueDisplay = document.getElementById('current-value-display');
+
+        toggleValueCheckbox.addEventListener('change', () => {
+            valueDisplay.classList.toggle('hidden', !toggleValueCheckbox.checked);
+        });
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                if (timeLeft <= 0) gameOver(false);
+            }, 1000);
+        }
+
+        function gameOver(win) {
+            clearInterval(timerInterval);
+            gameActive = false;
+            if (win) {
+                messageEl.textContent = "Gewonnen! 10 getallen opgelost!";
+                messageEl.className = "success";
+                showRandomImage();
+            } else {
+                messageEl.textContent = "Tijd is om!";
+                messageEl.className = "error";
+                restartBtn.style.display = "inline-block";
+            }
+        }
+
+        function showRandomImage() {
+            const randomNum = Math.floor(Math.random() * 200) + 1;
+            const formattedNum = String(randomNum).padStart(2, '0');
+            rewardImg.src = `https://md19811.github.io/Manillen/randomM/${formattedNum}.jpg`;
+            overlay.style.display = "flex";
+        }
+
+        function closeOverlay() {
+            overlay.style.display = "none";
+            resetGame();
+        }
+
+        function resetGame() {
+            timeLeft = 90;
+            solvedThisRound = 0;
+            gameActive = true;
+            timerEl.textContent = timeLeft;
+            progressEl.textContent = solvedThisRound;
+            restartBtn.style.display = "none";
+            messageEl.textContent = "";
+            startTimer();
+            nextRound();
+        }
+
+        function nextRound() {
+            if (!gameActive) return;
+            targetNumber = Math.floor(Math.random() * 255) + 1;
+            targetNumEl.textContent = targetNumber;
+            currentBits = [0, 0, 0, 0, 0, 0, 0, 0];
+            bitButtons.forEach(button => {
+                button.textContent = "0";
+                button.classList.remove('active');
+            });
+            updateCurrentValue();
+        }
+
+        function updateCurrentValue() {
+            let total = 0;
+            for (let i = 0; i < 8; i++) {
+                if (currentBits[i] === 1) total += bitValues[i];
+            }
+            currentValEl.textContent = total;
+            return total;
+        }
+
+        function checkAnswer() {
+            if (!gameActive) return;
+            const currentTotal = updateCurrentValue();
+
+            if (currentTotal === targetNumber) {
+                score++;
+                solvedThisRound++;
+                scoreEl.textContent = score;
+                progressEl.textContent = solvedThisRound;
+
+                if (solvedThisRound >= 10) {
+                    gameOver(true);
+                } else {
+                    messageEl.textContent = "Goed gedaan! +1 punt";
+                    messageEl.className = "success";
+                    setTimeout(() => {
+                        if (gameActive) {
+                            messageEl.textContent = "";
+                            nextRound();
+                        }
+                    }, 1200);
+                }
+            } else if (currentTotal > targetNumber) {
+                messageEl.textContent = "Te hoog! Pas je bits aan.";
+                messageEl.className = "error";
+            } else {
+                // Wis de melding als het getal weer kleiner of gelijk is (zoals origineel)
+                messageEl.textContent = "";
+            }
+        }
+
+        bitButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (!gameActive) return;
+                const index = parseInt(button.getAttribute('data-index'));
+                if (currentBits[index] === 0) {
+                    currentBits[index] = 1;
+                    button.textContent = "1";
+                    button.classList.add('active');
+                } else {
+                    currentBits[index] = 0;
+                    button.textContent = "0";
+                    button.classList.remove('active');
+                }
+                checkAnswer();
+            });
+        });
+
+        resetGame();
+    </script>
+</body>
+</html>
